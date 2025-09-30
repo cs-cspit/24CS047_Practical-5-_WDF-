@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events & Students</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 2rem;
+            background-color: #f4f7f9;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h2 {
+            color: #34495e;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 0.5rem;
+            margin-top: 2rem;
+            font-size: 1.5rem;
+        }
+
+        .card-container {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        }
+
+        .card {
+            background: #ecf0f1;
+            padding: 1.2rem;
+            border-radius: 8px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .card strong {
+            color: #2980b9;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .pagination button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 0.75rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-weight: bold;
+        }
+
+        .pagination button:hover:not([disabled]) {
+            background-color: #2980b9;
+        }
+
+        .pagination button[disabled] {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>JSON Data Rendering</h1>
+
+        <h2>Student Profiles</h2>
+        <div id="studentList" class="card-container"></div>
+        <div class="pagination" id="studentPagination"></div>
+
+        <h2>Events List</h2>
+        <div id="eventList" class="card-container"></div>
+        <div class="pagination" id="eventPagination"></div>
+    </div>
+
+    <script>
+        const data = {
+            "students": [
+                { "id": "S001", "name": "Aarav Sharma", "major": "Computer Science", "year": "Second Year" },
+                { "id": "S002", "name": "Meera Gupta", "major": "Information Technology", "year": "First Year" },
+                { "id": "S003", "name": "Rohan Singh", "major": "Computer Science", "year": "Third Year" },
+                { "id": "S004", "name": "Isha Patel", "major": "Electronics & Communication", "year": "Second Year" },
+                { "id": "S005", "name": "Dev Kumar", "major": "Artificial Intelligence", "year": "First Year" },
+                { "id": "S006", "name": "Kavya Reddy", "major": "Information Technology", "year": "Third Year" },
+                { "id": "S007", "name": "Arjun Das", "major": "Computer Science", "year": "Fourth Year" },
+                { "id": "S008", "name": "Priya Singh", "major": "Electronics & Communication", "year": "Fourth Year" },
+            ],
+            "events": [
+                { "id": "E101", "title": "Annual Hackathon", "date": "2025-03-21", "location": "Auditorium A" },
+                { "id": "E102", "title": "AI & Machine Learning Workshop", "date": "2025-04-15", "location": "Lab 205" },
+                { "id": "E103", "title": "IoT and Robotics Seminar", "date": "2025-05-02", "location": "Main Hall" },
+                { "id": "E104", "title": "Inter-college Robotics Contest", "date": "2025-05-25", "location": "Sports Arena" },
+                { "id": "E105", "title": "National Tech Quiz", "date": "2025-06-12", "location": "Auditorium B" },
+                { "id": "E106", "title": "Internship and Job Fair", "date": "2025-07-01", "location": "Campus Grounds" },
+                { "id": "E107", "title": "Cybersecurity Webinar", "date": "2025-07-20", "location": "Online" },
+                { "id": "E108", "title": "Data Science Masterclass", "date": "2025-08-10", "location": "Lecture Hall 3" }
+            ]
+        };
+
+        const pageSize = 4;
+        let studentPage = 1;
+        let eventPage = 1;
+
+        const studentListEl = document.getElementById("studentList");
+        const studentPaginationEl = document.getElementById("studentPagination");
+        const eventListEl = document.getElementById("eventList");
+        const eventPaginationEl = document.getElementById("eventPagination");
+
+        const paginate = (data, page, size) => {
+            const start = (page - 1) * size;
+            const end = start + size;
+            return data.slice(start, end);
+        };
+
+        const renderStudents = (page = 1) => {
+            studentPage = page;
+            studentListEl.innerHTML = "";
+            const students = paginate(data.students, studentPage, pageSize);
+
+            students.forEach(st => {
+                const div = document.createElement("div");
+                div.className = "card";
+                div.innerHTML = `
+                    <p><strong>${st.name}</strong></p>
+                    <small>ID: ${st.id}</small>
+                    <p>Major: ${st.major}</p>
+                    <p>Year: ${st.year}</p>
+                `;
+                studentListEl.appendChild(div);
+            });
+
+            renderPagination(data.students.length, studentPage, studentPaginationEl, renderStudents);
+        };
+
+        const renderEvents = (page = 1) => {
+            eventPage = page;
+            eventListEl.innerHTML = "";
+            const events = paginate(data.events, eventPage, pageSize);
+
+            events.forEach(ev => {
+                const div = document.createElement("div");
+                div.className = "card";
+                div.innerHTML = `
+                    <p><strong>${ev.title}</strong></p>
+                    <small>ID: ${ev.id}</small>
+                    <p>Date: ${ev.date}</p>
+                    <p>Location: ${ev.location}</p>
+                `;
+                eventListEl.appendChild(div);
+            });
+
+            renderPagination(data.events.length, eventPage, eventPaginationEl, renderEvents);
+        };
+
+        const renderPagination = (totalItems, currentPage, container, callback) => {
+            container.innerHTML = "";
+            const totalPages = Math.ceil(totalItems / pageSize);
+
+            for (let i = 1; i <= totalPages; i++) {
+                const btn = document.createElement("button");
+                btn.textContent = i;
+                if (i === currentPage) {
+                    btn.disabled = true;
+                }
+                btn.addEventListener("click", () => callback(i));
+                container.appendChild(btn);
+            }
+        };
+
+        // --- Initialize ---
+        renderStudents();
+        renderEvents();
+    </script>
+</body>
+</html>
